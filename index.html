@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>☕ العجيب - قائمة المشروبات</title>
+  <script src="https://cdn.tailwindcss.com">
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap');
+
+    * {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: #faf6f1;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #3e2723 0%, #5d4037 50%, #795548 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 70%, rgba(255, 193, 7, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 70% 30%, rgba(255, 152, 0, 0.06) 0%, transparent 50%);
+      animation: float 20s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,
+      100% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      33% {
+        transform: translate(30px, -30px) rotate(1deg);
+      }
+      66% {
+        transform: translate(-20px, 20px) rotate(-1deg);
+      }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      background: white;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 4px 20px rgba(62, 39, 35, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 20px 50px rgba(62, 39, 35, 0.15);
+    }
+
+    .card-img-wrapper {
+      height: 220px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .card:hover .card-img-wrapper img {
+      transform: scale(1.1);
+    }
+
+    .category-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #5d4037;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-order {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+    }
+
+    .btn-order:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 25px rgba(37, 211, 102, 0.4);
+    }
+
+    .btn-order:active {
+      transform: scale(0.95);
+    }
+
+    .filter-btn {
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+      font-weight: 600;
+    }
+
+    .filter-btn.active {
+      background: #5d4037 !important;
+      color: white !important;
+      border-color: #5d4037 !important;
+    }
+
+    .filter-btn:hover:not(.active) {
+      border-color: #5d4037;
+      color: #5d4037;
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #e8d5c4;
+      border-top: 4px solid #5d4037;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .card-enter {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .card-enter.show {
+      opacity: 1;
+      transform: translateY(0);
+      transition: all 0.5s ease;
+    }
+
+    .img-placeholder {
+      background: linear-gradient(135deg, #e8d5c4, #d7ccc8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8d6e63;
+      font-size: 3rem;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #faf6f1;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #a1887f;
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8d6e63;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HERO SECTION ===== -->
+  <header class="hero text-white">
+    <div class="hero-content max-w-7xl mx-auto px-4 py-16 md:py-24 text-center">
+      <div class="mb-6 inline-block">
+        <span class="text-7xl md:text-8xl block mb-2">☕</span>
+      </div>
+      <h1 class="text-4xl md:text-6xl font-extrabold mb-3 tracking-tight">
+        العجيب
+      </h1>
+      <p class="text-lg md:text-xl text-[#d7ccc8] max-w-xl mx-auto font-light">
+        كل مشروب بحكاية .. اختر مشروبك المفضل واستمتع بأجمل الأوقات
+      </p>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="max-w-7xl mx-auto px-4 py-10">
+
+    <!-- Category Filters -->
+    <div id="filters" class="flex flex-wrap justify-center gap-3 mb-10">
+      <button class="filter-btn active px-6 py-2.5 rounded-full bg-white text-[#5d4037] shadow-sm text-sm" data-filter="all">
+        الكل
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="flex flex-col items-center justify-center py-20">
+      <div class="loading-spinner mb-4"></div>
+      <p class="text-[#8d6e63] text-sm">جاري تحميل القائمة...</p>
+    </div>
+
+    <!-- Error -->
+    <div id="error" class="hidden text-center py-20">
+      <span class="text-6xl block mb-4">😕</span>
+      <p class="text-[#8d6e63] text-lg mb-2">عذراً، حدث خطأ أثناء تحميل البيانات</p>
+      <button onclick="fetchMenu()" class="text-[#5d4037] underline text-sm">أعد المحاولة</button>
+    </div>
+
+    <!-- Cards Grid -->
+    <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+  </main>
+
+  <!-- ===== CART BAR ===== -->
+  <div id="cart-bar" class="hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg shadow-2xl border-t border-[#e8d5c4] z-50 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <button id="cart-toggle" class="flex items-center gap-3 text-[#5d4037] font-bold">
+        <span class="relative text-2xl">
+          🛒
+          <span id="cart-count" class="absolute -top-2 -right-2 bg-[#5d4037] text-white text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+        </span>
+        <span id="cart-total" class="text-lg">0 <span class="text-sm font-normal text-[#a1887f]">جنيه</span></span>
+      </button>
+      <button id="checkout-btn" class="bg-gradient-to-l from-[#25D366] to-[#128C7E] text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow-lg hover:shadow-xl hover:scale-105 transition-all active:scale-95">
+        إتمام الطلب ✓
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart Dropdown -->
+  <div id="cart-dropdown" class="hidden fixed bottom-20 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-white rounded-2xl shadow-2xl border border-[#e8d5c4] z-50 max-h-80 overflow-y-auto p-4">
+    <div id="cart-items" class="space-y-3"></div>
+    <div id="cart-empty" class="text-center text-[#a1887f] py-6">السلة فارغة ✨</div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="text-center py-8 text-[#a1887f] text-sm border-t border-[#e8d5c4] mt-10">
+    <p>☕ جميع الحقوق محفوظة &copy; <span id="year"></span> — العجيب</p>
+  </footer>
+
+  <script>
+    // ===== CONFIG =====
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyD8Wztf4gVHr9gnPuak88UXke2G89BG_sBNJcX3I6s4vUWiJuxC-FsVcn6dVmiXTRWCQ/exec';
+    const WHATSAPP_NUMBER = '201129305366';
+
+    // ===== STATE =====
+    let allItems = [];
+    let activeFilter = 'all';
+    let cart = [];
+
+    // ===== DOM REFS =====
+    const grid = document.getElementById('menu-grid');
+    const loading = document.getElementById('loading');
+    const error = document.getElementById('error');
+    const filters = document.getElementById('filters');
+    const cartBar = document.getElementById('cart-bar');
+    const cartCount = document.getElementById('cart-count');
+    const cartTotal = document.getElementById('cart-total');
+    const cartToggle = document.getElementById('cart-toggle');
+    const cartDropdown = document.getElementById('cart-dropdown');
+    const cartItems = document.getElementById('cart-items');
+    const cartEmpty = document.getElementById('cart-empty');
+    const checkoutBtn = document.getElementById('checkout-btn');
+
+    // ===== CART FUNCTIONS =====
+    function addToCart(item) {
+      const existing = cart.find(c => c.id === item.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+      updateCartUI();
+      renderCurrentView();
+    }
+
+    function removeFromCart(itemId) {
+      const existing = cart.find(c => c.id === itemId);
+      if (existing) {
+        existing.qty -= 1;
+        if (existing.qty <= 0) {
+          cart = cart.filter(c => c.id !== itemId);
+        }
+      }
+      updateCartUI();
+      renderCurrentView();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, c) => sum + (parseFloat(c.price) || 0) * c.qty, 0);
+    }
+
+    function getCartCount() {
+      return cart.reduce((sum, c) => sum + c.qty, 0);
+    }
+
+    function updateCartUI() {
+      const count = getCartCount();
+      const total = getCartTotal();
+
+      if (count === 0) {
+        cartBar.classList.add('hidden');
+      } else {
+        cartBar.classList.remove('hidden');
+      }
+
+      cartCount.textContent = count;
+      cartTotal.innerHTML = `${total.toFixed(2)} <span class="text-sm font-normal text-[#a1887f]">ج</span>`;
+
+      renderCartDropdown();
+    }
+
+    function renderCartDropdown() {
+      if (cart.length === 0) {
+        cartItems.innerHTML = '';
+        cartEmpty.classList.remove('hidden');
+        return;
+      }
+
+      cartEmpty.classList.add('hidden');
+      cartItems.innerHTML = cart.map(c => `
+            <div class="flex items-center justify-between bg-[#faf6f1] rounded-xl px-3 py-2">
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-[#3e2723] text-sm truncate">${c.name}</p>
+                <p class="text-[#a1887f] text-xs">${(parseFloat(c.price) || 0).toFixed(2)} ج</p>
+              </div>
+              <div class="flex items-center gap-2 mr-2">
+                <button onclick="removeFromCart('${c.id}')" class="w-7 h-7 rounded-full bg-white border border-[#e8d5c4] text-[#8d6e63] font-bold text-sm flex items-center justify-center hover:bg-[#5d4037] hover:text-white hover:border-[#5d4037] transition-all">−</button>
+                <span class="font-bold text-[#5d4037] w-5 text-center text-sm">${c.qty}</span>
+                <button onclick="addToCart({id:'${c.id}',name:'${c.name.replace(/'/g, "\\'")}',price:'${c.price}',image_url:'${(c.image_url || "").replace(/'/g, "\\'")}',category:'${(c.category || "").replace(/'/g, "\\'")}'})" class="w-7 h-7 rounded-full bg-white border border-[#e8d5c4] text-[#8d6e63] font-bold text-sm flex items-center justify-center hover:bg-[#5d4037] hover:text-white hover:border-[#5d4037] transition-all">+</button>
+              </div>
+            </div>
+          `).join('');
+    }
+
+    function getCartItemQty(itemId) {
+      const found = cart.find(c => c.id === itemId);
+      return found ? found.qty : 0;
+    }
+
+    // ===== CHECKOUT =====
+    function checkout() {
+      if (cart.length === 0) return;
+
+      const tableNumber = prompt('📋 أدخل رقم الترابيزة:', '');
+      const tableLine = tableNumber ? `🔢 رقم الترابيزة: ${tableNumber}` : '';
+
+      const itemsList = cart.map((c, i) =>
+        `${i + 1}. ${c.name} × ${c.qty} = ${((parseFloat(c.price) || 0) * c.qty).toFixed(2)} جنيه`
+      ).join('\n');
+
+      const total = getCartTotal().toFixed(2);
+
+      const message = encodeURIComponent(
+        `مرحباً 👋\n${tableLine ? tableLine + '\n' : ''}━━━━━━━━━━━━━━\n📋 الطلب:\n${itemsList}\n━━━━━━━━━━━━━━\n💰 الإجمالي: ${total} ج`
+      );
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
+    }
+
+    // ===== FETCH DATA =====
+    async function fetchMenu() {
+      loading.classList.remove('hidden');
+      grid.innerHTML = '';
+      error.classList.add('hidden');
+
+      try {
+        const res = await fetch(`${API_URL}?cache=${Date.now()}`);
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+
+        loading.classList.add('hidden');
+
+        if (!data || data.length === 0) {
+          grid.innerHTML = `
+                <div class="col-span-full text-center py-16">
+                  <span class="text-6xl block mb-4">📭</span>
+                  <p class="text-[#8d6e63] text-lg">لا توجد مشروبات في القائمة حالياً</p>
+                </div>
+              `;
+          return;
+        }
+
+        allItems = data;
+        renderFilters();
+        renderItems(data);
+
+      } catch (err) {
+        console.error(err);
+        loading.classList.add('hidden');
+        error.classList.remove('hidden');
+      }
+    }
+
+    // ===== RENDER FILTERS =====
+    function renderFilters() {
+      const categories = [...new Set(allItems.map(item => item.category).filter(Boolean))];
+
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn px-6 py-2.5 rounded-full bg-white text-[#5d4037] shadow-sm text-sm';
+        btn.dataset.filter = cat;
+        btn.textContent = cat;
+        filters.appendChild(btn);
+      });
+
+      filters.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filters.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.dataset.filter;
+          applyFilter();
+        });
+      });
+    }
+
+    // ===== APPLY FILTER =====
+    function applyFilter() {
+      const filtered = activeFilter === 'all' ?
+        allItems :
+        allItems.filter(item => item.category === activeFilter);
+      renderItems(filtered);
+    }
+
+    function renderCurrentView() {
+      const filtered = activeFilter === 'all' ?
+        allItems :
+        allItems.filter(item => item.category === activeFilter);
+      renderItems(filtered);
+    }
+
+    // ===== RENDER ITEMS =====
+    function renderItems(items) {
+      if (items.length === 0) {
+        grid.innerHTML = `
+              <div class="col-span-full text-center py-16">
+                <span class="text-6xl block mb-4">🔍</span>
+                <p class="text-[#8d6e63] text-lg">لا توجد مشروبات في هذا القسم</p>
+              </div>
+            `;
+        return;
+      }
+
+      grid.innerHTML = '';
+      items.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card card-enter';
+        card.style.transitionDelay = `${(index % 4) * 0.1}s`;
+
+        const name = item.name || 'مشروب';
+        const price = item.price || '0';
+        const imageUrl = item.image_url || '';
+        const category = item.category || '';
+        const id = item.id || index;
+        const qty = getCartItemQty(id);
+
+        let imgHtml;
+        if (imageUrl) {
+          imgHtml = `<img src="${imageUrl}" alt="${name}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'img-placeholder w-full h-full\\'>☕</div>'" />`;
+        } else {
+          imgHtml = `<div class="img-placeholder w-full h-full">☕</div>`;
+        }
+
+        let btnHtml;
+        if (qty > 0) {
+          btnHtml = `
+                <div class="flex items-center gap-3">
+                  <button onclick="removeFromCart('${id}')" class="flex-1 bg-white border-2 border-[#5d4037] text-[#5d4037] font-bold py-2.5 px-4 rounded-xl text-sm hover:bg-[#5d4037] hover:text-white transition-all">− إزالة</button>
+                  <span class="font-bold text-[#5d4037] text-lg">${qty}</span>
+                  <button onclick="addToCart({id:'${id}',name:'${name.replace(/'/g, "\\'")}',price:'${price}',image_url:'${(imageUrl || "").replace(/'/g, "\\'")}',category:'${(category || "").replace(/'/g, "\\'")}'})" class="flex-1 btn-order text-white font-bold py-2.5 px-4 rounded-xl text-sm">+ إضافة</button>
+                </div>
+              `;
+        } else {
+          btnHtml = `
+                <button onclick="addToCart({id:'${id}',name:'${name.replace(/'/g, "\\'")}',price:'${price}',image_url:'${(imageUrl || "").replace(/'/g, "\\'")}',category:'${(category || "").replace(/'/g, "\\'")}'})" class="btn-order w-full flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-xl text-sm">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                  </svg>
+                  إضافة للسلة
+                </button>
+              `;
+        }
+
+        card.innerHTML = `
+              <div class="card-img-wrapper">
+                ${imgHtml}
+                ${category ? `<span class="category-badge">${category}</span>` : ''}
+              </div>
+              <div class="p-5">
+                <h3 class="text-lg font-bold text-[#3e2723] mb-1 truncate">${name}</h3>
+                <p class="text-2xl font-extrabold text-[#5d4037] mb-4">
+                  ${price}
+                  <span class="text-sm font-normal text-[#a1887f]">جنيه</span>
+                </p>
+                ${btnHtml}
+              </div>
+            `;
+
+        grid.appendChild(card);
+
+        requestAnimationFrame(() => {
+          card.classList.add('show');
+        });
+      });
+    }
+
+    // ===== EVENT LISTENERS =====
+    cartToggle.addEventListener('click', () => {
+      cartDropdown.classList.toggle('hidden');
+    });
+
+    checkoutBtn.addEventListener('click', checkout);
+
+    document.addEventListener('click', (e) => {
+      if (!cartDropdown.classList.contains('hidden') &&
+        !cartDropdown.contains(e.target) &&
+        !cartToggle.contains(e.target)) {
+        cartDropdown.classList.add('hidden');
+      }
+    });
+
+    // ===== INIT =====
+    document.getElementById('year').textContent = new Date().getFullYear();
+    fetchMenu();
+  </script>
+
+</body>
+</html>
