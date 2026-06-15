@@ -2,11 +2,21 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>☕ العجيب - قائمة المشروبات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com">
   </script>
   <style>
+    @font-face {
+      font-family: 'AA-MAJARA';
+      src: url('fonts/AA-MAJARA-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-display: swap;
+    }
+
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap');
 
     * {
@@ -99,14 +109,14 @@
     }
 
     .btn-order {
-      background: linear-gradient(135deg, #25D366, #128C7E);
+      background: linear-gradient(135deg, #64B5F6, #42A5F5);
       transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+      box-shadow: 0 4px 15px rgba(66, 165, 245, 0.3);
     }
 
     .btn-order:hover {
       transform: scale(1.05);
-      box-shadow: 0 6px 25px rgba(37, 211, 102, 0.4);
+      box-shadow: 0 6px 25px rgba(66, 165, 245, 0.4);
     }
 
     .btn-order:active {
@@ -187,16 +197,10 @@
 
   <!-- ===== HERO SECTION ===== -->
   <header class="hero text-white">
-    <div class="hero-content max-w-7xl mx-auto px-4 py-16 md:py-24 text-center">
-      <div class="mb-6 inline-block">
-        <span class="text-7xl md:text-8xl block mb-2">☕</span>
-      </div>
-      <h1 class="text-4xl md:text-6xl font-extrabold mb-3 tracking-tight">
+    <div class="hero-content max-w-7xl mx-auto px-4 py-20 md:py-32 text-center">
+      <h1 class="text-6xl md:text-8xl lg:text-9xl font-black tracking-tight leading-none" style="font-family: 'AA-MAJARA', sans-serif;">
         العجيب
       </h1>
-      <p class="text-lg md:text-xl text-[#d7ccc8] max-w-xl mx-auto font-light">
-        كل مشروب بحكاية .. اختر مشروبك المفضل واستمتع بأجمل الأوقات
-      </p>
     </div>
   </header>
 
@@ -230,17 +234,23 @@
 
   <!-- ===== CART BAR ===== -->
   <div id="cart-bar" class="hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg shadow-2xl border-t border-[#e8d5c4] z-50 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      <button id="cart-toggle" class="flex items-center gap-3 text-[#5d4037] font-bold">
-        <span class="relative text-2xl">
-          🛒
-          <span id="cart-count" class="absolute -top-2 -right-2 bg-[#5d4037] text-white text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
-        </span>
-        <span id="cart-total" class="text-lg">0 <span class="text-sm font-normal text-[#a1887f]">جنيه</span></span>
-      </button>
-      <button id="checkout-btn" class="bg-gradient-to-l from-[#25D366] to-[#128C7E] text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow-lg hover:shadow-xl hover:scale-105 transition-all active:scale-95">
-        إتمام الطلب ✓
-      </button>
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      <div class="flex items-center justify-between sm:justify-start gap-3">
+        <button id="cart-toggle" class="flex items-center gap-2 text-[#5d4037] font-bold">
+          <span class="relative text-xl">
+            🛒
+            <span id="cart-count" class="absolute -top-2 -right-2 bg-[#5d4037] text-white text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+          </span>
+          <span id="cart-total" class="text-sm">0 <span class="text-xs font-normal text-[#a1887f]">جنيه</span></span>
+        </button>
+      </div>
+      <div class="flex items-center gap-2 flex-1 sm:justify-end">
+        <input id="table-input" type="text" inputmode="numeric" placeholder="رقم الترابيزة *" class="w-full sm:w-28 text-sm text-center border border-[#e8d5c4] rounded-xl py-2 px-2 bg-white focus:outline-none focus:border-[#5d4037] focus:ring-1 focus:ring-[#5d4037] transition-all placeholder:text-[#c4b5a5]" />
+        <input id="notes-input" type="text" placeholder="التعليقات" class="w-full sm:w-32 text-sm text-center border border-[#e8d5c4] rounded-xl py-2 px-2 bg-white focus:outline-none focus:border-[#a1887f] focus:ring-1 focus:ring-[#a1887f] transition-all placeholder:text-[#c4b5a5]" />
+        <button id="checkout-btn" disabled class="whitespace-nowrap bg-gradient-to-l from-[#64B5F6] to-[#42A5F5] text-white font-bold py-2 px-4 rounded-xl text-sm shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:shadow-xl enabled:hover:scale-105 active:scale-95">
+          إتمام الطلب ✓
+        </button>
+      </div>
     </div>
   </div>
 
@@ -317,12 +327,15 @@
 
       if (count === 0) {
         cartBar.classList.add('hidden');
+        tableInput.value = '';
+        notesInput.value = '';
+        checkoutBtn.disabled = true;
       } else {
         cartBar.classList.remove('hidden');
       }
 
       cartCount.textContent = count;
-      cartTotal.innerHTML = `${total.toFixed(2)} <span class="text-sm font-normal text-[#a1887f]">ج</span>`;
+      cartTotal.innerHTML = `${total.toFixed(2)} <span class="text-sm font-normal text-[#a1887f]">جنيه</span>`;
 
       renderCartDropdown();
     }
@@ -339,7 +352,7 @@
             <div class="flex items-center justify-between bg-[#faf6f1] rounded-xl px-3 py-2">
               <div class="flex-1 min-w-0">
                 <p class="font-bold text-[#3e2723] text-sm truncate">${c.name}</p>
-                <p class="text-[#a1887f] text-xs">${(parseFloat(c.price) || 0).toFixed(2)} ج</p>
+                <p class="text-[#a1887f] text-xs">${(parseFloat(c.price) || 0).toFixed(2)} جنيه</p>
               </div>
               <div class="flex items-center gap-2 mr-2">
                 <button onclick="removeFromCart('${c.id}')" class="w-7 h-7 rounded-full bg-white border border-[#e8d5c4] text-[#8d6e63] font-bold text-sm flex items-center justify-center hover:bg-[#5d4037] hover:text-white hover:border-[#5d4037] transition-all">−</button>
@@ -355,28 +368,61 @@
       return found ? found.qty : 0;
     }
 
+    // ===== DOM INPUT REFS =====
+    const tableInput = document.getElementById('table-input');
+    const notesInput = document.getElementById('notes-input');
+
     // ===== CHECKOUT =====
     function checkout() {
       if (cart.length === 0) return;
 
-      const tableNumber = prompt('📋 أدخل رقم الترابيزة:', '');
-      const tableLine = tableNumber ? `🔢 رقم الترابيزة: ${tableNumber}` : '';
+      const tableNumber = tableInput.value.trim();
+      if (!tableNumber) return;
+
+      const notes = notesInput.value.trim();
+      const notesLine = notes ? `\n📝 تعليقات: ${notes}` : '';
 
       const itemsList = cart.map((c, i) =>
-        `${i + 1}. ${c.name} × ${c.qty} = ${((parseFloat(c.price) || 0) * c.qty).toFixed(2)} جنيه`
+        `- ${c.name} × ${c.qty} = ${((parseFloat(c.price) || 0) * c.qty).toFixed(2)} جنيه`
       ).join('\n');
 
       const total = getCartTotal().toFixed(2);
 
       const message = encodeURIComponent(
-        `مرحباً 👋\n${tableLine ? tableLine + '\n' : ''}━━━━━━━━━━━━━━\n📋 الطلب:\n${itemsList}\n━━━━━━━━━━━━━━\n💰 الإجمالي: ${total} ج`
+        `مرحباً 👋\n🔢 رقم الترابيزة: ${tableNumber}\n━━━━━━━━━━━━━━\n📋 الطلب:\n${itemsList}${notesLine}\n━━━━━━━━━━━━━━\n💰 الإجمالي: ${total} جنيه`
       );
 
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const url = isMobile
+        ? `whatsapp://send?phone=${WHATSAPP_NUMBER}&text=${message}`
+        : `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${message}`;
+
+      if (isMobile) {
+        window.location.href = url;
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    function updateCheckoutButton() {
+      if (tableInput.value.trim()) {
+        checkoutBtn.disabled = false;
+      } else {
+        checkoutBtn.disabled = true;
+      }
     }
 
     // ===== FETCH DATA =====
     async function fetchMenu() {
+      const cached = sessionStorage.getItem('menu-cache');
+      if (cached) {
+        loading.classList.add('hidden');
+        allItems = JSON.parse(cached);
+        renderFilters();
+        renderItems(allItems);
+        return;
+      }
+
       loading.classList.remove('hidden');
       grid.innerHTML = '';
       error.classList.add('hidden');
@@ -385,6 +431,7 @@
         const res = await fetch(`${API_URL}?cache=${Date.now()}`);
         if (!res.ok) throw new Error('Network error');
         const data = await res.json();
+        sessionStorage.setItem('menu-cache', JSON.stringify(data));
 
         loading.classList.add('hidden');
 
@@ -528,6 +575,8 @@
 
     checkoutBtn.addEventListener('click', checkout);
 
+    tableInput.addEventListener('input', updateCheckoutButton);
+
     document.addEventListener('click', (e) => {
       if (!cartDropdown.classList.contains('hidden') &&
         !cartDropdown.contains(e.target) &&
@@ -543,3 +592,4 @@
 
 </body>
 </html>
+
