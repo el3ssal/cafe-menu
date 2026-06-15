@@ -109,14 +109,14 @@
     }
 
     .btn-order {
-      background: linear-gradient(135deg, #64B5F6, #42A5F5);
+      background: linear-gradient(135deg, #2A7D7E, #1C5C5D);
       transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(66, 165, 245, 0.3);
+      box-shadow: 0 4px 15px rgba(42, 125, 126, 0.3);
     }
 
     .btn-order:hover {
       transform: scale(1.05);
-      box-shadow: 0 6px 25px rgba(66, 165, 245, 0.4);
+      box-shadow: 0 6px 25px rgba(42, 125, 126, 0.4);
     }
 
     .btn-order:active {
@@ -246,8 +246,8 @@
       </div>
       <div class="flex items-center gap-2 flex-1 sm:justify-end">
         <input id="table-input" type="text" inputmode="numeric" placeholder="رقم الترابيزة *" class="w-full sm:w-28 text-sm text-center border border-[#e8d5c4] rounded-xl py-2 px-2 bg-white focus:outline-none focus:border-[#5d4037] focus:ring-1 focus:ring-[#5d4037] transition-all placeholder:text-[#c4b5a5]" />
-        <input id="notes-input" type="text" placeholder="التعليقات" class="w-full sm:w-32 text-sm text-center border border-[#e8d5c4] rounded-xl py-2 px-2 bg-white focus:outline-none focus:border-[#a1887f] focus:ring-1 focus:ring-[#a1887f] transition-all placeholder:text-[#c4b5a5]" />
-        <button id="checkout-btn" disabled class="whitespace-nowrap bg-gradient-to-l from-[#64B5F6] to-[#42A5F5] text-white font-bold py-2 px-4 rounded-xl text-sm shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:shadow-xl enabled:hover:scale-105 active:scale-95">
+        <input id="notes-input" type="text" placeholder="السكر والتعليقات" class="w-full sm:w-32 text-sm text-center border border-[#e8d5c4] rounded-xl py-2 px-2 bg-white focus:outline-none focus:border-[#a1887f] focus:ring-1 focus:ring-[#a1887f] transition-all placeholder:text-[#c4b5a5]" />
+        <button id="checkout-btn" disabled class="whitespace-nowrap bg-gradient-to-l from-[#2A7D7E] to-[#1C5C5D] text-white font-bold py-2 px-4 rounded-xl text-sm shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:shadow-xl enabled:hover:scale-105 active:scale-95">
           إتمام الطلب ✓
         </button>
       </div>
@@ -389,7 +389,7 @@
       const total = getCartTotal().toFixed(2);
 
       const message = encodeURIComponent(
-        `مرحباً 👋\n🔢 رقم الترابيزة: ${tableNumber}\n━━━━━━━━━━━━━━\n📋 الطلب:\n${itemsList}${notesLine}\n━━━━━━━━━━━━━━\n💰 الإجمالي: ${total} جنيه`
+        `🔢 رقم الترابيزة: ${tableNumber}\n━━━━━━━━━━━━━━\n📋 الطلب:\n${itemsList}${notesLine}\n━━━━━━━━━━━━━━\n💰 الإجمالي: ${total} جنيه`
       );
 
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -402,6 +402,16 @@
       } else {
         window.open(url, '_blank');
       }
+
+      resetCart();
+    }
+
+    function resetCart() {
+      cart = [];
+      tableInput.value = '';
+      notesInput.value = '';
+      updateCartUI();
+      renderCurrentView();
     }
 
     function updateCheckoutButton() {
@@ -540,7 +550,7 @@
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                   </svg>
-                  إضافة للسلة
+                  إضافة
                 </button>
               `;
         }
@@ -578,6 +588,7 @@
     tableInput.addEventListener('input', updateCheckoutButton);
 
     document.addEventListener('click', (e) => {
+      if (!e.target.isConnected) return;
       if (!cartDropdown.classList.contains('hidden') &&
         !cartDropdown.contains(e.target) &&
         !cartToggle.contains(e.target)) {
@@ -592,4 +603,3 @@
 
 </body>
 </html>
-
