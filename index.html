@@ -268,7 +268,7 @@
   <script>
     // ===== CONFIG =====
     const API_URL = 'https://script.google.com/macros/s/AKfycbyD8Wztf4gVHr9gnPuak88UXke2G89BG_sBNJcX3I6s4vUWiJuxC-FsVcn6dVmiXTRWCQ/exec';
-    const WHATSAPP_NUMBER = '201111256656';
+    const WHATSAPP_NUMBER = '201111256656'; // 201129305366
 
     // ===== STATE =====
     let allItems = [];
@@ -298,7 +298,7 @@
         cart.push({ ...item, qty: 1 });
       }
       updateCartUI();
-      renderCurrentView();
+      updateCardButton(item.id);
     }
 
     function removeFromCart(itemId) {
@@ -310,7 +310,7 @@
         }
       }
       updateCartUI();
-      renderCurrentView();
+      updateCardButton(itemId);
     }
 
     function getCartTotal() {
@@ -411,7 +411,9 @@
       tableInput.value = '';
       notesInput.value = '';
       updateCartUI();
-      renderCurrentView();
+      document.querySelectorAll('#menu-grid .card').forEach(card => {
+        updateCardButton(card.dataset.id);
+      });
     }
 
     function updateCheckoutButton() {
@@ -419,6 +421,41 @@
         checkoutBtn.disabled = false;
       } else {
         checkoutBtn.disabled = true;
+      }
+    }
+
+    // ===== UPDATE SINGLE CARD BUTTON (no full re-render) =====
+    function updateCardButton(itemId) {
+      const card = document.querySelector(`#menu-grid .card[data-id="${itemId}"]`);
+      if (!card) return;
+
+      const qty = getCartItemQty(itemId);
+      const name = card.dataset.name || 'مشروب';
+      const price = card.dataset.price || '0';
+      const imageUrl = card.dataset.image || '';
+      const category = card.dataset.category || '';
+      const id = card.dataset.id;
+
+      const container = card.querySelector('.btn-container');
+      if (!container) return;
+
+      if (qty > 0) {
+        container.innerHTML = `
+              <div class="flex items-center gap-3">
+                <button onclick="removeFromCart('${id}')" class="flex-1 bg-white border-2 border-[#5d4037] text-[#5d4037] font-bold py-2.5 px-4 rounded-xl text-sm hover:bg-[#5d4037] hover:text-white transition-all">− إزالة</button>
+                <span class="font-bold text-[#5d4037] text-lg">${qty}</span>
+                <button onclick="addToCart({id:'${id}',name:'${name.replace(/'/g, "\\'")}',price:'${price}',image_url:'${(imageUrl || "").replace(/'/g, "\\'")}',category:'${(category || "").replace(/'/g, "\\'")}'})" class="flex-1 btn-order text-white font-bold py-2.5 px-4 rounded-xl text-sm">+ إضافة</button>
+              </div>
+            `;
+      } else {
+        container.innerHTML = `
+              <button onclick="addToCart({id:'${id}',name:'${name.replace(/'/g, "\\'")}',price:'${price}',image_url:'${(imageUrl || "").replace(/'/g, "\\'")}',category:'${(category || "").replace(/'/g, "\\'")}'})" class="btn-order w-full flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-xl text-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                إضافة
+              </button>
+            `;
       }
     }
 
@@ -496,13 +533,6 @@
       renderItems(filtered);
     }
 
-    function renderCurrentView() {
-      const filtered = activeFilter === 'all' ?
-        allItems :
-        allItems.filter(item => item.category === activeFilter);
-      renderItems(filtered);
-    }
-
     // ===== RENDER ITEMS =====
     function renderItems(items) {
       if (items.length === 0) {
@@ -519,7 +549,6 @@
       items.forEach((item, index) => {
         const card = document.createElement('div');
         card.className = 'card card-enter';
-        card.style.transitionDelay = `${(index % 4) * 0.1}s`;
 
         const name = item.name || 'مشروب';
         const price = item.price || '0';
@@ -527,6 +556,12 @@
         const category = item.category || '';
         const id = item.id || index;
         const qty = getCartItemQty(id);
+
+        card.dataset.id = id;
+        card.dataset.name = name;
+        card.dataset.price = price;
+        card.dataset.image = imageUrl;
+        card.dataset.category = category;
 
         let imgHtml;
         if (imageUrl) {
@@ -566,7 +601,7 @@
                   ${price}
                   <span class="text-sm font-normal text-[#a1887f]">جنيه</span>
                 </p>
-                ${btnHtml}
+                <div class="btn-container">${btnHtml}</div>
               </div>
             `;
 
