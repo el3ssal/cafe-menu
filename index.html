@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
-  <script src="https://cdn.tailwindcss.com">
+  <script src="https://cdn.tailwindcss.com/3.4.17">
   </script>
   <style>
     @font-face {
@@ -270,6 +270,29 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbyD8Wztf4gVHr9gnPuak88UXke2G89BG_sBNJcX3I6s4vUWiJuxC-FsVcn6dVmiXTRWCQ/exec';
     const WHATSAPP_NUMBER = '201111256656'; // 201129305366
 
+    // ===== ESCAPING (menu data comes from an external sheet) =====
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+    function safeImageUrl(value) {
+      try {
+        const u = new URL(String(value || ''));
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+      } catch { return ''; }
+    }
+    function wireCartButtons(root, lookup) {
+      root.querySelectorAll('[data-cart-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = lookup(btn.dataset.cartId);
+          if (!item) return;
+          if (btn.dataset.cartAction === 'add') addToCart(item);
+          else removeFromCart(item.id);
+        });
+      });
+    }
+
     // ===== STATE =====
     let allItems = [];
     let activeFilter = 'all';
@@ -351,16 +374,17 @@
       cartItems.innerHTML = cart.map(c => `
             <div class="flex items-center justify-between bg-[#faf6f1] rounded-xl px-3 py-2">
               <div class="flex-1 min-w-0">
-                <p class="font-bold text-[#3e2723] text-sm truncate">${c.name}</p>
+                <p class="font-bold text-[#3e2723] text-sm truncate">${escapeHtml(c.name)}</p>
                 <p class="text-[#a1887f] text-xs">${(parseFloat(c.price) || 0).toFixed(2)} جنيه</p>
               </div>
               <div class="flex items-center gap-2 mr-2">
-                <button onclick="removeFromCart('${c.id}')" class="w-7 h-7 rounded-full bg-white border border-[#e8d5c4] text-[#8d6e63] font-bold text-sm flex items-center justify-center hover:bg-[#5d4037] hover:text-white hover:border-[#5d4037] transition-all">−</button>
+                <button data-cart-action="remove" data-cart-id="${escapeHtml(c.id)}" class="w-7 h-7 rounded-full bg-white border border-[#e8d5c4] text-[#8d6e63] font-bold text-sm flex items-center justify-center hover:bg-[#5d4037] hover:text-white hover:border-[#5d4037] transition-all">−</button>
                 <span class="font-bold text-[#5d4037] w-5 text-center text-sm">${c.qty}</span>
-                <button onclick="addToCart({id:'${c.id}',name:'${c.name.replace(/'/g, "\\'")}',price:'${c.price}',image_url:'${(c.image_url || "").replace(/'/g, "\\'")}',category:'${(c.category || "").replace(/'/g, "\\'")}'})" class="w-7 h-7 rounded-full bg-white border border-[#e8d5c4] text-[#8d6e63] font-bold text-sm flex items-center justify-center hover:bg-[#5d4037] hover:text-white hover:border-[#5d4037] transition-all">+</button>
+                <button data-cart-action="add" data-cart-id="${escapeHtml(c.id)}" class="w-7 h-7 rounded-full bg-white border border-[#e8d5c4] text-[#8d6e63] font-bold text-sm flex items-center justify-center hover:bg-[#5d4037] hover:text-white hover:border-[#5d4037] transition-all">+</button>
               </div>
             </div>
           `).join('');
+      wireCartButtons(cartItems, (id) => cart.find(c => String(c.id) === String(id)));
     }
 
     function getCartItemQty(itemId) {
@@ -442,14 +466,14 @@
       if (qty > 0) {
         container.innerHTML = `
               <div class="flex items-center gap-3">
-                <button onclick="removeFromCart('${id}')" class="flex-1 bg-white border-2 border-[#5d4037] text-[#5d4037] font-bold py-2.5 px-4 rounded-xl text-sm hover:bg-[#5d4037] hover:text-white transition-all">− إزالة</button>
+                <button data-cart-action="remove" data-cart-id="${escapeHtml(id)}" class="flex-1 bg-white border-2 border-[#5d4037] text-[#5d4037] font-bold py-2.5 px-4 rounded-xl text-sm hover:bg-[#5d4037] hover:text-white transition-all">− إزالة</button>
                 <span class="font-bold text-[#5d4037] text-lg">${qty}</span>
-                <button onclick="addToCart({id:'${id}',name:'${name.replace(/'/g, "\\'")}',price:'${price}',image_url:'${(imageUrl || "").replace(/'/g, "\\'")}',category:'${(category || "").replace(/'/g, "\\'")}'})" class="flex-1 btn-order text-white font-bold py-2.5 px-4 rounded-xl text-sm">+ إضافة</button>
+                <button data-cart-action="add" data-cart-id="${escapeHtml(id)}" class="flex-1 btn-order text-white font-bold py-2.5 px-4 rounded-xl text-sm">+ إضافة</button>
               </div>
             `;
       } else {
         container.innerHTML = `
-              <button onclick="addToCart({id:'${id}',name:'${name.replace(/'/g, "\\'")}',price:'${price}',image_url:'${(imageUrl || "").replace(/'/g, "\\'")}',category:'${(category || "").replace(/'/g, "\\'")}'})" class="btn-order w-full flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-xl text-sm">
+              <button data-cart-action="add" data-cart-id="${escapeHtml(id)}" class="btn-order w-full flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-xl text-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -457,6 +481,7 @@
               </button>
             `;
       }
+      wireCartButtons(container, () => ({ id, name, price, image_url: imageUrl, category }));
     }
 
     // ===== FETCH DATA =====
@@ -552,7 +577,7 @@
 
         const name = item.name || 'مشروب';
         const price = item.price || '0';
-        const imageUrl = item.image_url || '';
+        const imageUrl = safeImageUrl(item.image_url);
         const category = item.category || '';
         const id = item.id || index;
         const qty = getCartItemQty(id);
@@ -565,7 +590,7 @@
 
         let imgHtml;
         if (imageUrl) {
-          imgHtml = `<img src="${imageUrl}" alt="${name}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'img-placeholder w-full h-full\\'>☕</div>'" />`;
+          imgHtml = `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(name)}" loading="lazy" />`;
         } else {
           imgHtml = `<div class="img-placeholder w-full h-full">☕</div>`;
         }
@@ -574,14 +599,14 @@
         if (qty > 0) {
           btnHtml = `
                 <div class="flex items-center gap-3">
-                  <button onclick="removeFromCart('${id}')" class="flex-1 bg-white border-2 border-[#5d4037] text-[#5d4037] font-bold py-2.5 px-4 rounded-xl text-sm hover:bg-[#5d4037] hover:text-white transition-all">− إزالة</button>
+                  <button data-cart-action="remove" data-cart-id="${escapeHtml(id)}" class="flex-1 bg-white border-2 border-[#5d4037] text-[#5d4037] font-bold py-2.5 px-4 rounded-xl text-sm hover:bg-[#5d4037] hover:text-white transition-all">− إزالة</button>
                   <span class="font-bold text-[#5d4037] text-lg">${qty}</span>
-                  <button onclick="addToCart({id:'${id}',name:'${name.replace(/'/g, "\\'")}',price:'${price}',image_url:'${(imageUrl || "").replace(/'/g, "\\'")}',category:'${(category || "").replace(/'/g, "\\'")}'})" class="flex-1 btn-order text-white font-bold py-2.5 px-4 rounded-xl text-sm">+ إضافة</button>
+                  <button data-cart-action="add" data-cart-id="${escapeHtml(id)}" class="flex-1 btn-order text-white font-bold py-2.5 px-4 rounded-xl text-sm">+ إضافة</button>
                 </div>
               `;
         } else {
           btnHtml = `
-                <button onclick="addToCart({id:'${id}',name:'${name.replace(/'/g, "\\'")}',price:'${price}',image_url:'${(imageUrl || "").replace(/'/g, "\\'")}',category:'${(category || "").replace(/'/g, "\\'")}'})" class="btn-order w-full flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-xl text-sm">
+                <button data-cart-action="add" data-cart-id="${escapeHtml(id)}" class="btn-order w-full flex items-center justify-center gap-2 text-white font-bold py-3 px-4 rounded-xl text-sm">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                   </svg>
@@ -593,18 +618,23 @@
         card.innerHTML = `
               <div class="card-img-wrapper">
                 ${imgHtml}
-                ${category ? `<span class="category-badge">${category}</span>` : ''}
+                ${category ? `<span class="category-badge">${escapeHtml(category)}</span>` : ''}
               </div>
               <div class="p-5">
-                <h3 class="text-lg font-bold text-[#3e2723] mb-1 truncate">${name}</h3>
+                <h3 class="text-lg font-bold text-[#3e2723] mb-1 truncate">${escapeHtml(name)}</h3>
                 <p class="text-2xl font-extrabold text-[#5d4037] mb-4">
-                  ${price}
+                  ${escapeHtml(price)}
                   <span class="text-sm font-normal text-[#a1887f]">جنيه</span>
                 </p>
                 <div class="btn-container">${btnHtml}</div>
               </div>
             `;
 
+        wireCartButtons(card, () => ({ id, name, price, image_url: imageUrl, category }));
+        const img = card.querySelector('img');
+        if (img) img.addEventListener('error', () => {
+          img.parentElement.innerHTML = '<div class="img-placeholder w-full h-full">☕</div>';
+        });
         grid.appendChild(card);
 
         requestAnimationFrame(() => {
