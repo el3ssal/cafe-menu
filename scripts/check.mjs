@@ -29,5 +29,6 @@ const numbers = html.match(/\b20\d{10}\b/g) || [];
 check('exactly one phone-number literal', numbers.length === 1);
 check('ordering number is the confirmed public one', numbers[0] === '201129305366');
 
+check('table-number error is explicit + aria-linked', /table-error/.test(html) && /aria-describedby="table-error"/.test(html) && /tableError/.test(html));
 if (failures) { console.error(`${failures} check(s) failed`); process.exit(1); }
 console.log('all checks passed');
