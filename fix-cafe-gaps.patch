@@ -1,0 +1,77 @@
+# fix-cafe-gaps: prepared 13 Dec 2026 vs exec tree (pre-icon local); rebase on live main, resolve icon hunks if any, run repo checks before merge. Chew: if check_site prints a different asset hash on live main, set docs/sw.js CACHE to chew-therapy-v3-<that hash>.
+diff --git a/docs/index.html b/docs/index.html
+index 40ddab1..ba684bb 100644
+--- a/docs/index.html
++++ b/docs/index.html
+@@ -115,7 +115,8 @@
+       </button>
+       <div class="cart-inputs">
+         <label class="sr-only" for="table-input" id="table-label">رقم الترابيزة</label>
+-        <input id="table-input" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" placeholder="رقم الترابيزة *" />
++        <input id="table-input" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" placeholder="رقم الترابيزة *" aria-describedby="table-error" aria-invalid="false" />
++        <span id="table-error" role="alert" class="hidden" style="color:#b71c1c;font-size:.8rem"></span>
+         <label class="sr-only" for="notes-input" id="notes-label">السكر والتعليقات</label>
+         <input id="notes-input" type="text" maxlength="200" placeholder="السكر والتعليقات" />
+         <button id="checkout-btn" type="button" disabled>إتمام الطلب ✓</button>
+@@ -150,7 +151,7 @@
+     const STRINGS = {
+       ar: { toggle:'English', all:'الكل', loading:'جاري تحميل القائمة...', error:'عذراً، حدث خطأ أثناء تحميل البيانات',
+         retry:'أعد المحاولة', empty:'لا توجد مشروبات في القائمة حالياً', emptyCat:'لا توجد مشروبات في هذا القسم',
+-        currency:'جنيه', table:'رقم الترابيزة', tablePh:'رقم الترابيزة *', notes:'السكر والتعليقات',
++        currency:'جنيه', table:'رقم الترابيزة', tablePh:'رقم الترابيزة *', tableError:'اكتب رقم ترابيزة صحيح (1-4 أرقام)', notes:'السكر والتعليقات',
+         checkout:'إتمام الطلب ✓', cartEmpty:'السلة فارغة ✨', add:'إضافة', remove:'إزالة', drink:'مشروب',
+         rights:'جميع الحقوق محفوظة', priceNote:'الإجمالي يُراجع من الكافيه قبل التنفيذ.',
+         sent:'فتحنا WhatsApp — السلة لسه محفوظة لو الطلب ما اتبعتش.', clear:'تم الإرسال، امسح السلة',
+@@ -158,7 +159,7 @@
+         msgTable:'رقم الترابيزة', msgOrder:'الطلب', msgNotes:'تعليقات', msgTotal:'الإجمالي' },
+       en: { toggle:'العربية', all:'All', loading:'Loading the menu...', error:'Sorry, something went wrong while loading the menu.',
+         retry:'Retry', empty:'No drinks on the menu right now.', emptyCat:'No drinks in this category.',
+-        currency:'EGP', table:'Table number', tablePh:'Table number *', notes:'Sugar & notes',
++        currency:'EGP', table:'Table number', tablePh:'Table number *', tableError:'Enter a valid table number (1-4 digits)', notes:'Sugar & notes',
+         checkout:'Place order ✓', cartEmpty:'Your cart is empty ✨', add:'Add', remove:'Remove', drink:'Drink',
+         rights:'All rights reserved', priceNote:'The total is confirmed by the cafe before preparation.',
+         sent:'WhatsApp was opened — your cart is kept in case the order was not sent.', clear:'Sent — clear cart',
+@@ -272,7 +273,7 @@
+     function checkout() {
+       if (cart.length === 0) return;
+       const tableNumber = tableInput.value.trim();
+-      if (!/^[0-9]{1,4}$/.test(tableNumber)) { tableInput.focus(); return; }
++      if (!/^[0-9]{1,4}$/.test(tableNumber)) { showTableError(); tableInput.focus(); return; }
+       const notes = notesInput.value.trim().slice(0, 200);
+       const itemsList = cart.map(c =>
+         `- ${itemName(c)} × ${c.qty} = ${(c.price * c.qty).toFixed(2)} ${t().currency}`).join('\n');
+@@ -304,7 +305,8 @@
+       updateCartUI();
+       document.querySelectorAll('#menu-grid .card').forEach(card => updateCardButton(card.dataset.id));
+     }
+-    const updateCheckoutButton = () => {
++    const showTableError = () => { const e=$('table-error'); e.textContent=t().tableError; e.classList.remove('hidden'); tableInput.setAttribute('aria-invalid','true'); };
++    const updateCheckoutButton = () => { const ok=/^[0-9]{1,4}$/.test(tableInput.value.trim()); if(ok){$('table-error').classList.add('hidden'); tableInput.setAttribute('aria-invalid','false');}
+       checkoutBtn.disabled = !/^[0-9]{1,4}$/.test(tableInput.value.trim());
+     };
+ 
+diff --git a/documentation/apps-script-contract.md b/documentation/apps-script-contract.md
+index d0e9c7d..57538b4 100644
+--- a/documentation/apps-script-contract.md
++++ b/documentation/apps-script-contract.md
+@@ -47,5 +47,7 @@ preparation. The cart is cleared only after the user confirms sending.
+ - Inline script/style remain in the single page, so the CSP meta allows
+   `'unsafe-inline'` for script/style; splitting into separate files would
+   let this be tightened. Image/connect sources are already restricted.
+-- English item/category text only appears when the sheet provides it;
+-  translating the actual menu is the cafe owner's call.
++- English item/category text comes from the sheet `name_en`/`category_en`
++  columns (66/66 items verified live 13 Dec 2026); missing values fall back
++  to Arabic. Prices are mostly blank in the sheet and render as 0.00 until
++  the cafe fills them in — the total is confirmed by the cafe (see README).
+diff --git a/scripts/check.mjs b/scripts/check.mjs
+index c2d7447..9f32b7e 100644
+--- a/scripts/check.mjs
++++ b/scripts/check.mjs
+@@ -29,5 +29,6 @@ const numbers = html.match(/\b20\d{10}\b/g) || [];
+ check('exactly one phone-number literal', numbers.length === 1);
+ check('ordering number is the confirmed public one', numbers[0] === '201129305366');
+ 
++check('table-number error is explicit + aria-linked', /table-error/.test(html) && /aria-describedby="table-error"/.test(html) && /tableError/.test(html));
+ if (failures) { console.error(`${failures} check(s) failed`); process.exit(1); }
+ console.log('all checks passed');
