@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.svg" alt="Cafe menu icon" width="96" height="96"></p>
+
 # العجيب — منيو كافيه تفاعلي | Cafe Menu
 
 [![CI](https://github.com/el3ssal/cafe-menu/actions/workflows/ci.yml/badge.svg)](https://github.com/el3ssal/cafe-menu/actions/workflows/ci.yml)

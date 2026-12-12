@@ -10,3 +10,7 @@
 No third-party code, fonts, or media are currently redistributed in this
 repository. Menu item images are loaded at runtime from URLs in the cafe's
 own sheet and are not part of this repository.
+
+## Icon
+
+The project icon was provided by Ahmed Elassal, who confirmed he is authorized to use it. No upstream source is claimed here.
