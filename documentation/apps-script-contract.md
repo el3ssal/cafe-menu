@@ -47,5 +47,7 @@ preparation. The cart is cleared only after the user confirms sending.
 - Inline script/style remain in the single page, so the CSP meta allows
   `'unsafe-inline'` for script/style; splitting into separate files would
   let this be tightened. Image/connect sources are already restricted.
-- English item/category text only appears when the sheet provides it;
-  translating the actual menu is the cafe owner's call.
+- English item/category text comes from the sheet `name_en`/`category_en`
+  columns (66/66 items verified live 13 Dec 2026); missing values fall back
+  to Arabic. Prices are mostly blank in the sheet and render as 0.00 until
+  the cafe fills them in — the total is confirmed by the cafe (see README).

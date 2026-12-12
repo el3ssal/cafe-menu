@@ -122,7 +122,8 @@
       </button>
       <div class="cart-inputs">
         <label class="sr-only" for="table-input" id="table-label">رقم الترابيزة</label>
-        <input id="table-input" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" placeholder="رقم الترابيزة *" />
+        <input id="table-input" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" placeholder="رقم الترابيزة *" aria-describedby="table-error" aria-invalid="false" />
+        <span id="table-error" role="alert" class="hidden" style="color:#b71c1c;font-size:.8rem"></span>
         <label class="sr-only" for="notes-input" id="notes-label">السكر والتعليقات</label>
         <input id="notes-input" type="text" maxlength="200" placeholder="السكر والتعليقات" />
         <button id="checkout-btn" type="button" disabled>إتمام الطلب ✓</button>
@@ -157,7 +158,7 @@
     const STRINGS = {
       ar: { toggle:'English', all:'الكل', loading:'جاري تحميل القائمة...', error:'عذراً، حدث خطأ أثناء تحميل البيانات',
         retry:'أعد المحاولة', empty:'لا توجد مشروبات في القائمة حالياً', emptyCat:'لا توجد مشروبات في هذا القسم',
-        currency:'جنيه', table:'رقم الترابيزة', tablePh:'رقم الترابيزة *', notes:'السكر والتعليقات',
+        currency:'جنيه', table:'رقم الترابيزة', tablePh:'رقم الترابيزة *', tableError:'اكتب رقم ترابيزة صحيح (1-4 أرقام)', notes:'السكر والتعليقات',
         checkout:'إتمام الطلب ✓', cartEmpty:'السلة فارغة ✨', add:'إضافة', remove:'إزالة', drink:'مشروب',
         rights:'جميع الحقوق محفوظة', priceNote:'الإجمالي يُراجع من الكافيه قبل التنفيذ.',
         sent:'فتحنا WhatsApp — السلة لسه محفوظة لو الطلب ما اتبعتش.', clear:'تم الإرسال، امسح السلة',
@@ -165,7 +166,7 @@
         msgTable:'رقم الترابيزة', msgOrder:'الطلب', msgNotes:'تعليقات', msgTotal:'الإجمالي' },
       en: { toggle:'العربية', all:'All', loading:'Loading the menu...', error:'Sorry, something went wrong while loading the menu.',
         retry:'Retry', empty:'No drinks on the menu right now.', emptyCat:'No drinks in this category.',
-        currency:'EGP', table:'Table number', tablePh:'Table number *', notes:'Sugar & notes',
+        currency:'EGP', table:'Table number', tablePh:'Table number *', tableError:'Enter a valid table number (1-4 digits)', notes:'Sugar & notes',
         checkout:'Place order ✓', cartEmpty:'Your cart is empty ✨', add:'Add', remove:'Remove', drink:'Drink',
         rights:'All rights reserved', priceNote:'The total is confirmed by the cafe before preparation.',
         sent:'WhatsApp was opened — your cart is kept in case the order was not sent.', clear:'Sent — clear cart',
@@ -279,7 +280,7 @@
     function checkout() {
       if (cart.length === 0) return;
       const tableNumber = tableInput.value.trim();
-      if (!/^[0-9]{1,4}$/.test(tableNumber)) { tableInput.focus(); return; }
+      if (!/^[0-9]{1,4}$/.test(tableNumber)) { showTableError(); tableInput.focus(); return; }
       const notes = notesInput.value.trim().slice(0, 200);
       const itemsList = cart.map(c =>
         `- ${itemName(c)} × ${c.qty} = ${(c.price * c.qty).toFixed(2)} ${t().currency}`).join('\n');
@@ -311,7 +312,8 @@
       updateCartUI();
       document.querySelectorAll('#menu-grid .card').forEach(card => updateCardButton(card.dataset.id));
     }
-    const updateCheckoutButton = () => {
+    const showTableError = () => { const e=$('table-error'); e.textContent=t().tableError; e.classList.remove('hidden'); tableInput.setAttribute('aria-invalid','true'); };
+    const updateCheckoutButton = () => { const ok=/^[0-9]{1,4}$/.test(tableInput.value.trim()); if(ok){$('table-error').classList.add('hidden'); tableInput.setAttribute('aria-invalid','false');}
       checkoutBtn.disabled = !/^[0-9]{1,4}$/.test(tableInput.value.trim());
     };
 
