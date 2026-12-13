@@ -19,5 +19,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Node is preinstalled on the runner image; no extra action to pin.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Formatter check (Prettier, pinned)
+        run: npx --yes prettier@3.10.2 --check "**/*.{js,mjs,css}"
       - run: node scripts/check.mjs
+      - name: Menu behavioral tests
+        run: node tests/menu.test.mjs

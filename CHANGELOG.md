@@ -10,6 +10,13 @@ published yet.
   client contract (read-only `doGet`, whitelisted sheet columns, no secrets
   or sheet id committed). Not the recovered original — verify the sheet
   tab/layout and deployment settings before redeploying from it.
+
+- Formatter adopted for JS/CSS: pinned Prettier 3.10.2 config
+  (`.prettierrc.json` + `.prettierignore`, code-only scope) checked
+  in CI; existing JS/CSS reformatted mechanically, no behavior change.
+- Behavioral menu tests added (`tests/menu.test.mjs`: escaping,
+  normalisation, cart, bilingual parity), run in CI.
+
 ### Changed
 - Split the page's inline script/style into `docs/app.js` and
   `docs/style.css` (including the two former `style=` attributes), so the
