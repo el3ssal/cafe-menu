@@ -14,6 +14,8 @@ Apps Script، مع فلترة بالتصنيف، سلة، وطلب WhatsApp بر
 
 **المنيو الحي:** https://el3ssal.github.io/cafe-menu/
 
+![Screenshot of the live cafe menu with categories and items — لقطة من منيو الكافيه الحي بالتصنيفات والأصناف](assets/screenshot.png)
+
 ### المزايا
 - واجهة عربية/إنجليزية بمبدّل لغة (أعمدة `name_en`/`category_en` في الشيت،
   وعند غياب الترجمة يظهر النص العربي).
