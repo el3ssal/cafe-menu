@@ -14,3 +14,5 @@ own sheet and are not part of this repository.
 ## Icon
 
 The project icon was provided by Ahmed Elassal, who confirmed he is authorized to use it. No upstream source is claimed here.
+
+- Miren logo wordmark set in Satisfy (SIL Open Font License 1.1), rendered as a PNG asset; the coffee-bean dot was added for this brand.

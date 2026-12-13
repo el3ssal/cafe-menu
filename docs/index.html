@@ -7,17 +7,16 @@
   <meta name="theme-color" content="#3e2723" />
   <meta name="referrer" content="no-referrer" />
   <!-- Inline script/style remain; 'unsafe-inline' is a documented temporary constraint (see documentation/apps-script-contract.md). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https: data:; connect-src https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; connect-src https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
   <link rel="canonical" href="https://el3ssal.github.io/cafe-menu/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="العجيب — قائمة المشروبات | Cafe Menu" />
+  <meta property="og:title" content="Miren — قائمة المشروبات | Miren Menu" />
   <meta property="og:description" content="منيو تفاعلي عربي وإنجليزي مع طلب WhatsApp برقم الترابيزة. Bilingual interactive menu with WhatsApp table ordering." />
   <meta property="og:url" content="https://el3ssal.github.io/cafe-menu/" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="العجيب — قائمة المشروبات | Cafe Menu" />
+  <meta name="twitter:title" content="Miren — قائمة المشروبات | Miren Menu" />
   <meta name="twitter:description" content="منيو تفاعلي عربي وإنجليزي مع طلب WhatsApp برقم الترابيزة. Bilingual interactive menu with WhatsApp table ordering." />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" media="(prefers-color-scheme: light)" />
-  <link rel="icon" type="image/svg+xml" href="icon-dark.svg" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta property="og:image" content="https://el3ssal.github.io/cafe-menu/og-image.png" />
   <meta property="og:image:width" content="1280" />
@@ -25,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://el3ssal.github.io/cafe-menu/og-image.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>☕ العجيب - قائمة المشروبات</title>
+  <title>Miren — قائمة المشروبات</title>
   <style>
     /* Static CSS (replaces the Tailwind Play CDN). System font stack only:
        the previous display font had no documented licence and was removed. */
@@ -34,8 +33,8 @@
     .hidden{display:none!important}
     .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     :focus-visible{outline:3px solid #2A7D7E;outline-offset:2px}
-    .hero{background:linear-gradient(135deg,#3e2723 0%,#5d4037 50%,#795548 100%);color:#fff;text-align:center;padding:5rem 1rem;position:relative;overflow:hidden}
-    .hero h1{font-size:clamp(3.5rem,12vw,8rem);margin:0;line-height:1;font-weight:900}
+    .hero{background:#faf3e9;color:#4a2c17;text-align:center;padding:4.5rem 1rem 3.5rem;position:relative;overflow:hidden}
+    .hero h1{margin:0;line-height:1}.brand-logo{width:min(26rem,78vw);height:auto;display:block;margin:0 auto}
     #lang-toggle{position:absolute;top:1rem;inset-inline-end:1rem;background:rgba(255,255,255,.95);color:#5d4037;border:0;border-radius:999px;padding:.5rem 1rem;font-weight:700;cursor:pointer}
     main{max-width:80rem;margin:0 auto;padding:2.5rem 1rem}
     #filters{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-bottom:2.5rem}
@@ -98,8 +97,7 @@
 <body>
   <header class="hero">
     <button id="lang-toggle" type="button">English</button>
-    <img src="icon.svg" alt="" width="56" height="56" />
-    <h1 id="brand-name">العجيب</h1>
+    <h1 id="brand-name"><img class="brand-logo" src="assets/miren-logo.png" alt="Miren" width="686" height="288" /></h1>
   </header>
 
   <main>
@@ -142,7 +140,7 @@
 
   <footer>
     <p id="price-note">الإجمالي يُراجع من الكافيه قبل التنفيذ.</p>
-    <p><span id="rights">جميع الحقوق محفوظة</span> &copy; <span id="year"></span> — العجيب</p>
+    <p><span id="rights">جميع الحقوق محفوظة</span> &copy; <span id="year"></span> — Miren</p>
   </footer>
 
   <script>
