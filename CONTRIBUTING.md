@@ -15,3 +15,21 @@
 - Do not add CDNs or webfonts without a documented licence recorded in
   `THIRD_PARTY_NOTICES.md`.
 - Changes merge via PR with code-owner review; squash or merge commit only.
+
+## Formatting
+
+JavaScript/CSS are formatted with Prettier, pinned so every machine
+produces identical output. The site itself stays dependency-free —
+Prettier is a dev-only tool fetched on demand, never shipped:
+
+```bash
+npx --yes prettier@3.10.2 --write "**/*.{js,mjs,css}"
+npx --yes prettier@3.10.2 --check "**/*.{js,mjs,css}"   # what CI runs
+```
+
+Scope is code only: hand-maintained bilingual HTML/Markdown/YAML and
+generated/data JSON are excluded via `.prettierignore` (reformatting
+them would churn RTL content and data without changing behavior).
+Config lives in `.prettierrc.json` and matches `.editorconfig`.
+
+Run the behavioral tests with `node tests/menu.test.mjs`; CI runs them too.
