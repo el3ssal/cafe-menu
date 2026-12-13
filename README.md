@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/icon.svg" alt="Cafe menu icon" width="96" height="96"></p>
+<p align="center"><img src="docs/assets/miren-logo.png" alt="Miren" width="340"></p>
 
-# العجيب — منيو كافيه تفاعلي | Cafe Menu
+# Miren — منيو كافيه تفاعلي | Miren Menu
 
 [![CI](https://github.com/el3ssal/cafe-menu/actions/workflows/ci.yml/badge.svg)](https://github.com/el3ssal/cafe-menu/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#الترخيص--license)
