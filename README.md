@@ -31,7 +31,9 @@ Apps Script، مع فلترة بالتصنيف، سلة، وطلب WhatsApp بر
 ### التشغيل والنشر
 الموقع ثابت في `docs/` (GitHub Pages من `main:/docs`). محليًا:
 `python3 -m http.server -d docs`. عقد الشيت والسكربت في
-[`documentation/apps-script-contract.md`](documentation/apps-script-contract.md).
+[`documentation/apps-script-contract.md`](documentation/apps-script-contract.md)،
+وكود الباك إند (Apps Script، مُعاد بناؤه من عقد العميل وليس المصدر الأصلي)
+في [`backend/Code.gs`](backend/Code.gs) — بلا أي أسرار أو معرّف شيت في الريبو.
 الفحص: `node scripts/check.mjs`.
 
 ### المساهمة والترخيص
@@ -68,8 +70,10 @@ WhatsApp ordering by table number.
 ### Run / deploy
 Static site in `docs/` (GitHub Pages from `main:/docs`). Locally:
 `python3 -m http.server -d docs`. Sheet/script contract:
-[`documentation/apps-script-contract.md`](documentation/apps-script-contract.md).
-Checks: `node scripts/check.mjs`.
+[`documentation/apps-script-contract.md`](documentation/apps-script-contract.md);
+the Apps Script backend source — reconstructed from the client contract,
+not the recovered original, and with no secrets or sheet id committed — is
+in [`backend/Code.gs`](backend/Code.gs). Checks: `node scripts/check.mjs`.
 
 ### Contributing / License
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). The code is dual-licensed

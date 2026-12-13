@@ -5,7 +5,15 @@ All notable changes to this project are documented here, following
 published yet.
 
 ## [Unreleased]
+### Added
+- `backend/Code.gs`: Apps Script backend source reconstructed from the
+  client contract (read-only `doGet`, whitelisted sheet columns, no secrets
+  or sheet id committed). Not the recovered original — verify the sheet
+  tab/layout and deployment settings before redeploying from it.
 ### Changed
+- Split the page's inline script/style into `docs/app.js` and
+  `docs/style.css` (including the two former `style=` attributes), so the
+  CSP no longer allows `'unsafe-inline'` for script or style.
 - Moved the site to `docs/` for GitHub Pages (`main:/docs`); replaced the
   Tailwind Play CDN with static CSS and system fonts.
 - Added an Arabic/English UI toggle with sheet `name_en`/`category_en`
