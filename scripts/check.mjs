@@ -70,6 +70,10 @@ check(
 check('CSS.escape used for itemId selector', /CSS\.escape\(String\(itemId\)\)/.test(js));
 check('guarded cache parse + TTL', /CACHE_TTL_MS/.test(js) && /JSON\.parse\(raw\)/.test(js));
 check(
+  'WhatsApp order carries menu fetch-time stamp',
+  /formatMenuStamp\(menuFetchedAt\)/.test(js) && /msgMenuStamp/.test(js),
+);
+check(
   'cart not auto-cleared on checkout',
   !/window\.open\(url[^)]*\);\s*resetCart/.test(js) && /clearCartBtn/.test(js),
 );

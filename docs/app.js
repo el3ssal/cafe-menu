@@ -36,6 +36,7 @@ const STRINGS = {
     msgOrder: 'الطلب',
     msgNotes: 'تعليقات',
     msgTotal: 'الإجمالي',
+    msgMenuStamp: 'وقت تحديث المنيو',
   },
   en: {
     toggle: 'العربية',
@@ -64,6 +65,7 @@ const STRINGS = {
     msgOrder: 'Order',
     msgNotes: 'Notes',
     msgTotal: 'Total',
+    msgMenuStamp: 'Menu fetched at',
   },
 };
 let lang = 'ar';
@@ -77,6 +79,17 @@ const t = () => STRINGS[lang];
 const itemName = (item) => (lang === 'en' && item.name_en ? item.name_en : item.name || t().drink);
 const itemCategory = (item) =>
   lang === 'en' && item.category_en ? item.category_en : item.category || '';
+
+// Menu-freshness stamp for the WhatsApp order: the cache/fetch time travels
+// with the order, so a stale menu (5-minute cache) is visible, not silent.
+const formatMenuStamp = (ts) => {
+  if (!Number.isFinite(ts) || ts <= 0) return '';
+  const time = new Date(ts).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'ar-EG', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `🕒 ${t().msgMenuStamp}: ${time}`;
+};
 
 // ===== ESCAPING (menu data comes from an external sheet) =====
 function escapeHtml(value) {
@@ -114,7 +127,8 @@ function wireCartButtons(root, lookup) {
 // ===== STATE / DOM =====
 let allItems = [],
   activeFilter = 'all',
-  cart = [];
+  cart = [],
+  menuFetchedAt = null;
 const $ = (id) => document.getElementById(id);
 const grid = $('menu-grid'),
   loading = $('loading'),
@@ -225,10 +239,12 @@ function checkout() {
   const itemsList = cart
     .map((c) => `- ${itemName(c)} × ${c.qty} = ${(c.price * c.qty).toFixed(2)} ${t().currency}`)
     .join('\n');
+  const stamp = formatMenuStamp(menuFetchedAt);
   const message = encodeURIComponent(
     `🔢 ${t().msgTable}: ${tableNumber}\n━━━━━━━━━━━━━━\n📋 ${t().msgOrder}:\n${itemsList}` +
       (notes ? `\n📝 ${t().msgNotes}: ${notes}` : '') +
-      `\n━━━━━━━━━━━━━━\n${t().msgTotal}: ${getCartTotal().toFixed(2)} ${t().currency}`,
+      `\n━━━━━━━━━━━━━━\n${t().msgTotal}: ${getCartTotal().toFixed(2)} ${t().currency}` +
+      (stamp ? `\n${stamp}` : ''),
   );
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const url = isMobile
@@ -306,7 +322,8 @@ function readCache() {
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.v !== CACHE_VERSION || typeof parsed.ts !== 'number') return null;
     if (Date.now() - parsed.ts > CACHE_TTL_MS) return null;
-    return normalizeItems(parsed.items);
+    const items = normalizeItems(parsed.items);
+    return items === null ? null : { items, ts: parsed.ts };
   } catch (e) {
     try {
       sessionStorage.removeItem(CACHE_KEY);
@@ -321,7 +338,8 @@ async function fetchMenu() {
   if (cached) {
     loading.classList.add('hidden');
     errorBox.classList.add('hidden');
-    allItems = cached;
+    allItems = cached.items;
+    menuFetchedAt = cached.ts;
     renderFilters();
     applyFilter();
     return;
@@ -337,9 +355,10 @@ async function fetchMenu() {
     const items = normalizeItems(await res.json());
     if (items === null) throw new Error('Unexpected response shape');
     try {
+      menuFetchedAt = Date.now();
       sessionStorage.setItem(
         CACHE_KEY,
-        JSON.stringify({ v: CACHE_VERSION, ts: Date.now(), items }),
+        JSON.stringify({ v: CACHE_VERSION, ts: menuFetchedAt, items }),
       );
     } catch (e) {
       /* storage full/blocked: menu still renders */
