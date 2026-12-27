@@ -6,6 +6,9 @@ published yet.
 
 ## [Unreleased]
 ### Added
+- WhatsApp order message now carries the menu fetch time, so a menu
+  served from the 5-minute cache is visibly dated instead of silently
+  stale (suggestion by Abdullah Naseer on dev.to).
 - `backend/Code.gs`: Apps Script backend source reconstructed from the
   client contract (read-only `doGet`, whitelisted sheet columns, no secrets
   or sheet id committed). Not the recovered original — verify the sheet

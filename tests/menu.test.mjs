@@ -34,7 +34,7 @@ vm.runInContext(
     sliceBetween('function normalizeItems', 'function updateCartUI') +
     ';globalThis.__x = { STRINGS, escapeHtml, safeImageUrl, normalizeItems,' +
     ' addToCart, removeFromCart, getCartTotal, getCartCount, getCartItemQty,' +
-    ' itemName, itemCategory, setLang: (v) => { lang = v; } };',
+    ' itemName, itemCategory, formatMenuStamp, setLang: (v) => { lang = v; } };',
   ctx,
 );
 const x = ctx.__x;
@@ -98,5 +98,14 @@ x.removeFromCart(1);
 x.removeFromCart(99); // unknown id: no-op, no throw
 assert.strictEqual(x.getCartItemQty(1), 0);
 assert.strictEqual(x.getCartTotal(), 2.5);
+
+// Menu-freshness stamp: fetch time travels with the WhatsApp order.
+x.setLang('en');
+assert.match(x.formatMenuStamp(Date.UTC(2026, 11, 27, 10, 5)), /^🕒 Menu fetched at: \d{2}:\d{2}$/);
+x.setLang('ar');
+assert.match(x.formatMenuStamp(Date.UTC(2026, 11, 27, 10, 5)), /^🕒 وقت تحديث المنيو: /);
+assert.strictEqual(x.formatMenuStamp(null), '');
+assert.strictEqual(x.formatMenuStamp(0), '');
+assert.strictEqual(x.formatMenuStamp(NaN), '');
 
 console.log('menu tests OK');
