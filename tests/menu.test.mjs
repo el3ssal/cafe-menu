@@ -31,9 +31,9 @@ vm.runInContext(
   sliceBetween('const STRINGS', '// ===== ESCAPING') +
     sliceBetween('function escapeHtml', 'function wireCartButtons') +
     'let cart = [];\n' +
-    sliceBetween('function normalizeItems', 'function updateCartUI') +
+    sliceBetween('function isAvailable', 'function updateCartUI') +
     ';globalThis.__x = { STRINGS, escapeHtml, safeImageUrl, normalizeItems,' +
-    ' addToCart, removeFromCart, getCartTotal, getCartCount, getCartItemQty,' +
+    ' addToCart, removeFromCart, getCartTotal, getCartCount, getCartItemQty, isAvailable,' +
     ' itemName, itemCategory, formatMenuStamp, setLang: (v) => { lang = v; } };',
   ctx,
 );
@@ -107,5 +107,28 @@ assert.match(x.formatMenuStamp(Date.UTC(2026, 11, 27, 10, 5)), /^🕒 وقت ت�
 assert.strictEqual(x.formatMenuStamp(null), '');
 assert.strictEqual(x.formatMenuStamp(0), '');
 assert.strictEqual(x.formatMenuStamp(NaN), '');
+
+// Sold-out availability: missing field = available (old backend),
+// explicit false/no/0/لا/خلص = sold out, anything else = available.
+assert.strictEqual(x.isAvailable({}), true);
+assert.strictEqual(x.isAvailable({ available: '' }), true);
+assert.strictEqual(x.isAvailable({ available: true }), true);
+assert.strictEqual(x.isAvailable({ available: 'yes' }), true);
+for (const v of [false, 'false', 'no', 0, '0', 'لا', 'خلص'])
+  assert.strictEqual(x.isAvailable({ available: v }), false, String(v));
+const norm = x.normalizeItems([
+  { id: 1, name: 'A', price: 5 },
+  { id: 2, name: 'B', price: 5, available: 'خلص' },
+]);
+assert.deepStrictEqual(
+  Array.from(norm, (i) => i.available),
+  [true, false],
+);
+// Sold-out items never enter the cart.
+const before = x.getCartCount();
+x.addToCart({ id: 77, name: 'Gone', price: 9, available: false });
+assert.strictEqual(x.getCartCount(), before);
+assert.strictEqual(x.STRINGS.ar.soldOut, 'خلص');
+assert.strictEqual(x.STRINGS.en.soldOut, 'Sold out');
 
 console.log('menu tests OK');
