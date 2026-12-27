@@ -110,8 +110,8 @@ check(
 );
 check(
   'backend whitelists the contract fields',
-  ['id', 'name', 'name_en', 'category', 'category_en', 'price', 'image_url'].every((f) =>
-    backend.includes(`'${f}'`),
+  ['id', 'name', 'name_en', 'category', 'category_en', 'price', 'image_url', 'available'].every(
+    (f) => backend.includes(`'${f}'`),
   ),
 );
 check('backend marked as reconstructed, not the original', /RECONSTRUCTED SOURCE/.test(backend));
@@ -120,6 +120,20 @@ check(
   !/openById\(\s*['"]/.test(backend) &&
     !/\bAKfyc[\w-]+/.test(backend) &&
     !/(password|secret|api[_-]?key)\s*[:=]\s*['"][^'"]+['"]/i.test(backend),
+);
+
+check('backend cache is 15s', /CACHE_SECONDS = 15/.test(backend));
+check('frontend cache TTL is 60s', /CACHE_TTL_MS = 60 \* 1000/.test(js));
+check(
+  'polling + visibilitychange refresh',
+  /POLL_INTERVAL_MS/.test(js) && /visibilitychange/.test(js) && /fetchMenu\(true\)/.test(js),
+);
+check(
+  'sold-out badge + disabled button + cart removal',
+  /sold-out-badge/.test(js) &&
+    /btn-sold-out/.test(js) &&
+    /soldOutIds/.test(js) &&
+    /soldOut: 'خلص'/.test(js),
 );
 
 if (failures) {

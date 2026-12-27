@@ -184,6 +184,32 @@ main {
   font-weight: 600;
   color: #5d4037;
 }
+.sold-out-badge {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  background: #b71c1c;
+  color: #fff;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.card.sold-out img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.btn-sold-out {
+  background: #efebe9;
+  color: #b71c1c;
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  cursor: not-allowed;
+  width: 100%;
+}
 .img-placeholder {
   background: linear-gradient(135deg, #e8d5c4, #d7ccc8);
   display: flex;

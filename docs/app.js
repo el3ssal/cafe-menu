@@ -4,7 +4,8 @@ const API_URL =
 const WHATSAPP_NUMBER = '201129305366'; // public ordering number (CAFE-30)
 const CACHE_KEY = 'menu-cache';
 const CACHE_VERSION = 2;
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const CACHE_TTL_MS = 60 * 1000; // 60 seconds
+const POLL_INTERVAL_MS = 60 * 1000;
 const FETCH_TIMEOUT_MS = 15000;
 
 // ===== I18N =====
@@ -37,6 +38,7 @@ const STRINGS = {
     msgNotes: 'تعليقات',
     msgTotal: 'الإجمالي',
     msgMenuStamp: 'وقت تحديث المنيو',
+    soldOut: 'خلص',
   },
   en: {
     toggle: 'العربية',
@@ -66,6 +68,7 @@ const STRINGS = {
     msgNotes: 'Notes',
     msgTotal: 'Total',
     msgMenuStamp: 'Menu fetched at',
+    soldOut: 'Sold out',
   },
 };
 let lang = 'ar';
@@ -81,7 +84,7 @@ const itemCategory = (item) =>
   lang === 'en' && item.category_en ? item.category_en : item.category || '';
 
 // Menu-freshness stamp for the WhatsApp order: the cache/fetch time travels
-// with the order, so a stale menu (5-minute cache) is visible, not silent.
+// with the order, so a stale menu is visible, not silent.
 const formatMenuStamp = (ts) => {
   if (!Number.isFinite(ts) || ts <= 0) return '';
   const time = new Date(ts).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'ar-EG', {
@@ -149,6 +152,15 @@ const sentBar = $('sent-bar'),
   clearCartBtn = $('clear-cart-btn');
 
 // ===== NORMALISATION =====
+// Missing available field = available (old backend). Explicit
+// false/no/0/لا/خلص = sold out.
+function isAvailable(item) {
+  const value = item ? item.available : undefined;
+  if (value === undefined || value === null || value === '') return true;
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value !== 0;
+  return !['false', 'no', '0', 'لا', 'خلص'].includes(String(value).trim().toLowerCase());
+}
 function normalizeItems(data) {
   if (!Array.isArray(data)) return null;
   const seen = new Set(),
@@ -159,13 +171,19 @@ function normalizeItems(data) {
     if (seen.has(String(id))) return; // duplicate ids in the sheet: keep the first
     seen.add(String(id));
     const priceNum = Number(raw.price);
-    out.push({ ...raw, id, price: Number.isFinite(priceNum) && priceNum >= 0 ? priceNum : 0 });
+    out.push({
+      ...raw,
+      id,
+      price: Number.isFinite(priceNum) && priceNum >= 0 ? priceNum : 0,
+      available: isAvailable(raw),
+    });
   });
   return out;
 }
 
 // ===== CART =====
 function addToCart(item) {
+  if (!isAvailable(item)) return; // sold out: never enters the cart
   const existing = cart.find((c) => String(c.id) === String(item.id));
   if (existing) existing.qty += 1;
   else cart.push({ ...item, qty: 1 });
@@ -290,7 +308,9 @@ const updateCheckoutButton = () => {
 };
 
 // ===== CARD BUTTON =====
-function cardButtonHtml(id, name) {
+function cardButtonHtml(id, name, available = true) {
+  if (!available)
+    return `<button type="button" class="btn-sold-out" disabled aria-disabled="true">${escapeHtml(t().soldOut)}</button>`;
   const qty = getCartItemQty(id);
   if (qty > 0)
     return `
@@ -310,7 +330,7 @@ function updateCardButton(itemId) {
     id: itemId,
     name: card.dataset.name,
   };
-  container.innerHTML = cardButtonHtml(item.id, itemName(item));
+  container.innerHTML = cardButtonHtml(item.id, itemName(item), isAvailable(item));
   wireCartButtons(container, () => item);
 }
 
@@ -333,8 +353,10 @@ function readCache() {
     return null;
   }
 }
-async function fetchMenu() {
-  const cached = readCache();
+let fetchInFlight = false;
+async function fetchMenu(background = false) {
+  if (fetchInFlight) return;
+  const cached = background ? null : readCache();
   if (cached) {
     loading.classList.add('hidden');
     errorBox.classList.add('hidden');
@@ -344,9 +366,12 @@ async function fetchMenu() {
     applyFilter();
     return;
   }
-  loading.classList.remove('hidden');
-  grid.innerHTML = '';
-  errorBox.classList.add('hidden');
+  if (!background) {
+    loading.classList.remove('hidden');
+    grid.innerHTML = '';
+    errorBox.classList.add('hidden');
+  }
+  fetchInFlight = true;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
@@ -364,15 +389,24 @@ async function fetchMenu() {
       /* storage full/blocked: menu still renders */
     }
     loading.classList.add('hidden');
+    errorBox.classList.add('hidden');
     allItems = items;
+    // Items that sold out since the cart was built leave the cart, so an
+    // order is never sent with a sold-out item.
+    const soldOutIds = new Set(items.filter((i) => !isAvailable(i)).map((i) => String(i.id)));
+    if (cart.some((c) => soldOutIds.has(String(c.id)))) {
+      cart = cart.filter((c) => !soldOutIds.has(String(c.id)));
+      updateCartUI();
+    }
     renderFilters();
     applyFilter();
   } catch (err) {
     console.error(err);
     loading.classList.add('hidden');
-    errorBox.classList.remove('hidden');
+    if (!background) errorBox.classList.remove('hidden'); // keep shown menu on refresh failure
   } finally {
     clearTimeout(timer);
+    fetchInFlight = false;
   }
 }
 
@@ -413,7 +447,7 @@ function renderItems(items) {
   grid.innerHTML = '';
   items.forEach((item) => {
     const card = document.createElement('div');
-    card.className = 'card';
+    card.className = 'card' + (isAvailable(item) ? '' : ' sold-out');
     const name = itemName(item),
       category = itemCategory(item),
       imageUrl = safeImageUrl(item.image_url);
@@ -427,11 +461,12 @@ function renderItems(items) {
             : '<div class="img-placeholder" aria-hidden="true">☕</div>'
         }
         ${category ? `<span class="category-badge">${escapeHtml(category)}</span>` : ''}
+        ${isAvailable(item) ? '' : `<span class="sold-out-badge">${escapeHtml(t().soldOut)}</span>`}
       </div>
       <div class="card-body">
         <h2>${escapeHtml(name)}</h2>
         <p class="price">${item.price.toFixed(2)} <small>${escapeHtml(t().currency)}</small></p>
-        <div class="btn-container">${cardButtonHtml(item.id, name)}</div>
+        <div class="btn-container">${cardButtonHtml(item.id, name, isAvailable(item))}</div>
       </div>`;
     wireCartButtons(card, () => item);
     const img = card.querySelector('img');
@@ -480,7 +515,7 @@ $('lang-toggle').addEventListener('click', () => {
   }
   applyLanguage();
 });
-$('retry-btn').addEventListener('click', fetchMenu);
+$('retry-btn').addEventListener('click', () => fetchMenu());
 cartToggle.addEventListener('click', () => {
   const open = cartDropdown.classList.toggle('hidden') === false;
   cartToggle.setAttribute('aria-expanded', String(open));
@@ -502,3 +537,11 @@ document.addEventListener('click', (e) => {
 $('year').textContent = new Date().getFullYear();
 applyLanguage();
 fetchMenu();
+// Keep an open menu fresh: poll every minute (visible tabs only) and
+// refetch when the customer returns to the tab.
+setInterval(() => {
+  if (!document.hidden) fetchMenu(true);
+}, POLL_INTERVAL_MS);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) fetchMenu(true);
+});

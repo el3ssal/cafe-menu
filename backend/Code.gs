@@ -10,7 +10,7 @@
  * must not replace the live deployment blindly.
  *
  * Sheet contract (first row = headers, exact names):
- *   id | name | name_en | category | category_en | price | image_url
+ *   id | name | name_en | category | category_en | price | image_url | available
  * Only these columns are returned (whitelist); any other column in the
  * sheet is never exposed. Rows with no name are skipped.
  *
@@ -30,8 +30,8 @@
  * edit here or the live endpoint keeps serving the old code.
  */
 var SHEET_NAME = '';
-var CACHE_SECONDS = 60;
-var FIELDS = ['id', 'name', 'name_en', 'category', 'category_en', 'price', 'image_url'];
+var CACHE_SECONDS = 15;
+var FIELDS = ['id', 'name', 'name_en', 'category', 'category_en', 'price', 'image_url', 'available'];
 
 function doGet(e) {
   try {
@@ -100,8 +100,19 @@ function normalizeItem_(raw) {
     category_en: text('category_en'),
     // Invalid/negative prices become 0, matching the client's own rule.
     price: isFinite(price) && price >= 0 ? price : 0,
-    image_url: image
+    image_url: image,
+    available: isAvailable_(raw.available)
   };
+}
+
+// Missing column/cell = available (backward compatible). Explicit
+// false/no/0/لا/خلص (text, number or boolean) = sold out.
+function isAvailable_(value) {
+  if (value === undefined || value === null || value === '') return true;
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value !== 0;
+  var v = String(value).trim().toLowerCase();
+  return ['false', 'no', '0', 'لا', 'خلص'].indexOf(v) === -1;
 }
 
 function jsonResponse_(body) {
